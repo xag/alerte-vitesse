@@ -3,47 +3,163 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alerte vitesse : tester l'app</title>
+<title>Alerte vitesse : un carillon quand vous dépassez la limite</title>
+<meta name="description" content="Une app Android gratuite qui lit la limite de la route où vous roulez et fait entendre un carillon quand vous la dépassez. Sans réseau, sans compte, sans publicité.">
+<meta name="theme-color" content="#101114">
+<link rel="icon" href="icon.png">
 <style>
-body{font:17px/1.6 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#111}
-h1{font-size:1.6rem;margin:.5rem 0}h2{font-size:1.15rem;margin-top:2rem}
-img.icon{width:96px;height:96px;aspect-ratio:1;object-fit:contain;border-radius:22px;display:block}
-.shots{display:flex;gap:.6rem;overflow-x:auto;margin:1rem 0;padding-bottom:.4rem}
-.shots img{height:20rem;width:auto;border-radius:.8rem;flex:none}
-img.wide{width:100%;height:auto;border-radius:.8rem}
-ol{padding-left:1.3rem}li{margin:.9rem 0}
-a.btn{display:inline-block;background:#0b57d0;color:#fff;text-decoration:none;padding:.55rem 1rem;border-radius:.5rem;margin-top:.3rem}
-small{color:#555}
+:root{--bg:#101114;--card:#1a1c22;--line:#2a2d36;--text:#eceef2;--soft:#b8bcc6;--orange:#ff6a1a;--red:#e4002b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+header{display:flex;align-items:center;gap:.7rem;padding:1.1rem 0}
+header img{width:40px;height:40px;border-radius:10px}
+header b{font-size:1.05rem;letter-spacing:.01em}
+header span{margin-left:auto;font-size:.85rem;color:var(--soft);border:1px solid var(--line);border-radius:99px;padding:.2rem .7rem}
+
+.hero{display:grid;gap:2.5rem;padding:2rem 0 3.5rem;align-items:center}
+h1{font-size:clamp(2.1rem,7.5vw,3.6rem);line-height:1.08;margin:0 0 1.1rem;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--orange)}
+.lead{font-size:1.15rem;color:var(--soft);max-width:34rem;margin:0 0 1.6rem}
+.btn{display:inline-block;background:var(--orange);color:#14100c;font-weight:700;text-decoration:none;padding:.8rem 1.4rem;border-radius:.7rem}
+.btn:hover,.btn:focus-visible{background:#ff8a47}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line);font-weight:600}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--card)}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:1.6rem 0 0;font-size:.9rem;color:var(--soft)}
+.facts li{border:1px solid var(--line);border-radius:99px;padding:.2rem .8rem}
+
+.stage{position:relative;justify-self:center;width:min(17.5rem,72vw)}
+.phone{display:block;width:100%;height:auto;border-radius:2.1rem;border:.45rem solid #23262e;box-shadow:0 2rem 4rem -1rem #000,0 0 0 1px #3a3e49}
+.sign{position:absolute;left:-2.4rem;top:1.6rem;width:5.6rem;height:5.6rem;border-radius:50%;background:#fff;border:.7rem solid var(--red);color:#111;font:800 2rem/1 system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 .8rem 1.6rem -.4rem #000}
+.note{position:absolute;right:-1.6rem;bottom:2.4rem;background:var(--orange);color:#14100c;font-weight:700;border-radius:1rem 1rem .2rem 1rem;padding:.5rem .9rem;box-shadow:0 .8rem 1.6rem -.4rem #000}
+
+section{padding:3rem 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(1.5rem,4.5vw,2.1rem);line-height:1.2;margin:0 0 .6rem;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0 0 1.8rem;max-width:38rem}
+.cards{display:grid;gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.3rem 1.3rem 1.4rem}
+.card h3{margin:0 0 .4rem;font-size:1.15rem}
+.card p{margin:0;color:var(--soft)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;color:var(--orange);border:1px solid var(--orange);border-radius:99px;padding:0 .55rem;margin-left:.4rem;vertical-align:middle}
+.talk{display:grid;gap:.45rem;margin-top:1rem;font-size:.95rem}
+.talk span{max-width:85%;padding:.4rem .8rem;border-radius:1rem}
+.talk .you{justify-self:end;background:#2c3040;border-bottom-right-radius:.2rem}
+.talk .app{justify-self:start;background:#33200f;color:#ffc9a6;border-bottom-left-radius:.2rem}
+
+.shots{display:flex;gap:1rem;overflow-x:auto;padding:.2rem 0 1rem;scroll-snap-type:x mandatory}
+.shots figure{flex:none;margin:0;width:13rem;scroll-snap-align:start}
+.shots img{display:block;width:100%;height:auto;border-radius:1.2rem;border:1px solid var(--line)}
+figcaption{color:var(--soft);font-size:.9rem;margin-top:.5rem;text-align:center}
+.wide{display:block;width:100%;max-width:44rem;height:auto;border-radius:1.2rem;border:1px solid var(--line);margin-top:.5rem}
+
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:1rem;counter-reset:n}
+.steps li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.3rem;display:grid;gap:.7rem;align-content:start}
+.steps li::before{content:counter(n);width:2.2rem;height:2.2rem;border-radius:50%;border:.22rem solid var(--red);background:#fff;color:#111;font-weight:800;display:grid;place-items:center}
+.steps p{margin:0}
+.steps small{color:var(--soft)}
+.steps .btn{justify-self:start}
+.after{color:var(--soft);margin:1.4rem 0 0;max-width:40rem}
+
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--soft);font-size:.92rem}
+footer a{color:var(--text)}
+
+@media (min-width:52rem){
+ .hero{grid-template-columns:1.15fr .85fr;padding:3.5rem 0 5rem}
+ .cards{grid-template-columns:repeat(3,1fr)}
+ .steps{grid-template-columns:repeat(3,1fr)}
+ .shots{overflow:visible;gap:1.5rem}
+ .shots figure{width:14rem}
+ .sign{left:-3.2rem}.note{right:-2.6rem}
+}
+@media (max-width:26rem){.sign{left:-1rem;width:4.6rem;height:4.6rem;border-width:.55rem;font-size:1.6rem}.note{right:-.8rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<img class="icon" src="icon.png" alt="">
-<h1>Alerte vitesse</h1>
-<p>Une app Android qui affiche votre vitesse et la limite de la route où vous roulez, et fait entendre un carillon quand vous dépassez la limite. Les cartes sont gardées sur le téléphone : elle marche sans réseau. Gratuite, sans compte, sans publicité. Pour la France.</p>
+<div class="wrap">
 
+<header>
+<img src="icon.png" width="40" height="40" alt="">
+<b>Alerte vitesse</b>
+<span>Android · en test</span>
+</header>
+
+<div class="hero">
+<div>
+<h1>Gardez les yeux sur la route. <em>Un carillon</em> vous dit quand vous dépassez la limite.</h1>
+<p class="lead">L'app connaît la limite de la route où vous roulez et la compare à votre vitesse. Au-dessus, deux notes douces. Rien à regarder, rien à toucher.</p>
+<a class="btn" href="#tester">Tester l'app</a>
+<ul class="facts"><li>Gratuite</li><li>Sans compte</li><li>Sans publicité</li><li>Sans réseau</li><li>France</li></ul>
+</div>
+<div class="stage" aria-hidden="true">
+<img class="phone" src="captures/2-compteur.png" width="360" height="800" alt="">
+<div class="sign">80</div>
+<div class="note">♪ ♪</div>
+</div>
+</div>
+
+<section>
+<h2>Ouvrez-la avant de partir, puis oubliez-la</h2>
+<p class="sub">Elle continue écran éteint, ou avec votre GPS à l'écran.</p>
+<div class="cards">
+<div class="card">
+<h3>Un carillon, pas une alarme</h3>
+<p>Deux notes, comme l'annonce dans un avion. Vous réglez le volume, la marge au-dessus de la limite (0, 2 ou 5 km/h) et s'il se répète tant que vous restez au-dessus.</p>
+</div>
+<div class="card">
+<h3>Les cartes sont dans le téléphone</h3>
+<p>Les routes et leurs limites sont téléchargées une fois, par région ou pour toute la France. Sans réseau, l'app continue.</p>
+</div>
+<div class="card">
+<h3>Mains libres <span class="tag">nouveau</span></h3>
+<p>Changez un réglage à la voix. La reconnaissance se fait sur le téléphone : aucun son n'en sort.</p>
+<div class="talk">
+<span class="you">« Alerte vitesse »</span>
+<span class="app">Je vous écoute.</span>
+<span class="you">« Limite 70 »</span>
+<span class="app">Limite 70.</span>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Trois affichages, au choix</h2>
+<p class="sub">Téléphone debout ou couché. L'écran passe au rouge au-dessus de la limite.</p>
 <div class="shots">
-<img src="captures/1-panneau.png" width="360" height="800" alt="L'écran « Panneau » : le panneau de limite 50 et la vitesse en dessous">
-<img src="captures/2-compteur.png" width="360" height="800" alt="L'écran « Compteur » : un compteur à aiguille, la zone interdite en rouge">
-<img src="captures/3-cercles.png" width="360" height="800" alt="L'écran « Cercles » : la vitesse dans un cercle qui se remplit à l'approche de la limite">
+<figure><img src="captures/1-panneau.png" width="360" height="800" alt="L'écran « Panneau » : le panneau de limite 50 et la vitesse en dessous"><figcaption>Panneau</figcaption></figure>
+<figure><img src="captures/2-compteur.png" width="360" height="800" alt="L'écran « Compteur » : un compteur à aiguille, la zone interdite en rouge"><figcaption>Compteur</figcaption></figure>
+<figure><img src="captures/3-cercles.png" width="360" height="800" alt="L'écran « Cercles » : la vitesse dans un cercle qui se remplit à l'approche de la limite"><figcaption>Cercles</figcaption></figure>
 </div>
 <img class="wide" src="captures/4-compteur-horizontal.png" width="720" height="324" alt="Le compteur, téléphone à l'horizontale">
+</section>
 
+<section id="tester">
 <h2>Tester l'app</h2>
-<p>L'app est en test avant sa sortie sur Google Play. Il faut un téléphone Android et un compte Google.</p>
-<ol>
-<li>Rejoignez le groupe des testeurs avec le compte Google de votre téléphone.<br>
-<a class="btn" href="https://groups.google.com/g/alerte-vitesse-testeurs">Rejoindre le groupe</a><br>
+<p class="sub">L'app est en test avant sa sortie sur Google Play. Il faut un téléphone Android et un compte Google.</p>
+<ol class="steps">
+<li><p>Rejoignez le groupe des testeurs avec le compte Google de votre téléphone.</p>
+<a class="btn" href="https://groups.google.com/g/alerte-vitesse-testeurs">Rejoindre le groupe</a>
 <small>Les autres membres ne voient ni votre nom ni votre adresse.</small></li>
-<li>Acceptez l'invitation au test.<br>
+<li><p>Acceptez l'invitation au test.</p>
 <a class="btn" href="https://play.google.com/apps/testing/fr.xag.speedalert">Devenir testeur</a></li>
-<li>Installez l'app depuis Google Play.<br>
+<li><p>Installez l'app depuis Google Play.</p>
 <a class="btn" href="https://play.google.com/store/apps/details?id=fr.xag.speedalert">Installer</a></li>
 </ol>
-<p>Restez inscrit au moins 14 jours et utilisez l'app sur vos trajets : Google ne publie l'app qu'après un test de cette durée.</p>
+<p class="after">Restez inscrit au moins 14 jours et utilisez l'app sur vos trajets : Google ne publie l'app qu'après un test de cette durée.</p>
+</section>
 
+<section>
 <h2>Dire ce qui ne va pas</h2>
-<p>Dans l'app : Paramètres, puis « Envoyer un rapport ». Vous pouvez aussi allumer « Enregistrer mes trajets » pour joindre au rapport les dernières minutes du trajet ; c'est éteint au départ et rien n'est envoyé sans vous. Ou écrivez à transmogrifiers@proton.me.</p>
+<p class="sub">Dans l'app : Paramètres, puis « Envoyer un rapport ». Vous pouvez aussi allumer « Enregistrer mes trajets » pour joindre au rapport les dernières minutes du trajet ; c'est éteint au départ et rien n'est envoyé sans vous. Ou écrivez à transmogrifiers@proton.me.</p>
+</section>
 
-<p><a href="privacy.html">Règles de confidentialité</a></p>
+<footer>
+<a href="privacy.html">Règles de confidentialité</a> · Cartes © les contributeurs d'OpenStreetMap
+</footer>
+
+</div>
 </body>
 </html>
