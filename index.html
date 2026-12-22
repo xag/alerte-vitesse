@@ -7,7 +7,10 @@
 <style>
 body{font:17px/1.6 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#111}
 h1{font-size:1.6rem;margin:.5rem 0}h2{font-size:1.15rem;margin-top:2rem}
-img.icon{width:96px;height:96px;border-radius:22px}
+img.icon{width:96px;height:96px;aspect-ratio:1;object-fit:contain;border-radius:22px;display:block}
+.shots{display:flex;gap:.6rem;overflow-x:auto;margin:1rem 0;padding-bottom:.4rem}
+.shots img{height:20rem;width:auto;border-radius:.8rem;flex:none}
+img.wide{width:100%;height:auto;border-radius:.8rem}
 ol{padding-left:1.3rem}li{margin:.9rem 0}
 a.btn{display:inline-block;background:#0b57d0;color:#fff;text-decoration:none;padding:.55rem 1rem;border-radius:.5rem;margin-top:.3rem}
 small{color:#555}
@@ -17,6 +20,13 @@ small{color:#555}
 <img class="icon" src="icon.png" alt="">
 <h1>Alerte vitesse</h1>
 <p>Une app Android qui affiche votre vitesse et la limite de la route où vous roulez, et fait entendre un carillon quand vous dépassez la limite. Les cartes sont gardées sur le téléphone : elle marche sans réseau. Gratuite, sans compte, sans publicité. Pour la France.</p>
+
+<div class="shots">
+<img src="captures/1-panneau.png" width="360" height="800" alt="L'écran « Panneau » : le panneau de limite 50 et la vitesse en dessous">
+<img src="captures/2-compteur.png" width="360" height="800" alt="L'écran « Compteur » : un compteur à aiguille, la zone interdite en rouge">
+<img src="captures/3-cercles.png" width="360" height="800" alt="L'écran « Cercles » : la vitesse dans un cercle qui se remplit à l'approche de la limite">
+</div>
+<img class="wide" src="captures/4-compteur-horizontal.png" width="720" height="324" alt="Le compteur, téléphone à l'horizontale">
 
 <h2>Tester l'app</h2>
 <p>L'app est en test avant sa sortie sur Google Play. Il faut un téléphone Android et un compte Google.</p>
