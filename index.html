@@ -69,8 +69,8 @@ footer a{color:var(--text)}
  .hero{grid-template-columns:1.15fr .85fr;padding:3.5rem 0 5rem}
  .cards{grid-template-columns:repeat(3,1fr)}
  .steps{grid-template-columns:repeat(3,1fr)}
- .shots{overflow:visible;gap:1.5rem}
- .shots figure{width:14rem}
+ .shots{overflow:visible;gap:1.2rem}
+ .shots figure{width:auto;flex:1 1 0;min-width:0}
  .sign{left:-3.2rem}.note{right:-2.6rem}
 }
 @media (max-width:26rem){.sign{left:-1rem;width:4.6rem;height:4.6rem;border-width:.55rem;font-size:1.6rem}.note{right:-.8rem}}
@@ -126,12 +126,15 @@ footer a{color:var(--text)}
 </section>
 
 <section>
-<h2>Trois affichages, au choix</h2>
+<h2>Six affichages, au choix</h2>
 <p class="sub">Téléphone debout ou couché. L'écran passe au rouge au-dessus de la limite.</p>
 <div class="shots">
 <figure><img src="captures/1-panneau.png" width="360" height="800" alt="L'écran « Panneau » : le panneau de limite 50 et la vitesse en dessous"><figcaption>Panneau</figcaption></figure>
 <figure><img src="captures/2-compteur.png" width="360" height="800" alt="L'écran « Compteur » : un compteur à aiguille, la zone interdite en rouge"><figcaption>Compteur</figcaption></figure>
 <figure><img src="captures/3-cercles.png" width="360" height="800" alt="L'écran « Cercles » : la vitesse dans un cercle qui se remplit à l'approche de la limite"><figcaption>Cercles</figcaption></figure>
+<figure><img src="captures/5-niveau.png" width="360" height="800" alt="L'écran « Niveau » : l'écran se remplit avec la vitesse jusqu'à la ligne de la limite"><figcaption>Niveau</figcaption></figure>
+<figure><img src="captures/6-ecart.png" width="360" height="800" alt="L'écran « Écart » : 6 km/h de marge avant la limite de 80"><figcaption>Écart</figcaption></figure>
+<figure><img src="captures/7-ruban.png" width="360" height="800" alt="L'écran « Ruban » : l'échelle des vitesses défile derrière la vitesse"><figcaption>Ruban</figcaption></figure>
 </div>
 <img class="wide" src="captures/4-compteur-horizontal.png" width="720" height="324" alt="Le compteur, téléphone à l'horizontale">
 </section>
