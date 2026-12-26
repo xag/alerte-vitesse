@@ -71,7 +71,7 @@ footer a{color:var(--text)}
 
 @media (min-width:52rem){
  .hero{grid-template-columns:1.15fr .85fr;padding:3.5rem 0 5rem}
- .cards{grid-template-columns:repeat(3,1fr)}
+ .cards{grid-template-columns:repeat(3,1fr)}.cards.two{grid-template-columns:1fr 1fr}
  .voice{grid-template-columns:15rem 1fr;gap:2rem;align-items:center}.voice .cards{grid-template-columns:1fr}
  .steps{grid-template-columns:repeat(3,1fr)}
  .shots{overflow:visible;gap:1.2rem}
@@ -108,18 +108,22 @@ footer a{color:var(--text)}
 <section>
 <h2>Ouvrez-la avant de partir, puis oubliez-la</h2>
 <p class="sub">Elle continue écran éteint, ou avec votre GPS à l'écran.</p>
-<div class="cards">
+<div class="cards two">
 <div class="card">
 <h3>Un carillon, pas une alarme</h3>
 <p>Deux notes, comme l'annonce dans un avion. Vous réglez le volume, la marge au-dessus de la limite (0, 2 ou 5 km/h) et s'il se répète tant que vous restez au-dessus.</p>
 </div>
 <div class="card">
 <h3>Les cartes sont dans le téléphone</h3>
-<p>Les routes et leurs limites sont téléchargées une fois, par région ou pour toute la France. Sans réseau, l'app continue. Une limite écrite nulle part est supposée d'après les panneaux et les routes comparables, et suivie d'un « ? ».</p>
+<p>Les routes et leurs limites sont téléchargées une fois, par région ou pour toute la France. Sans réseau, l'app continue.</p>
+</div>
+<div class="card">
+<h3>D'où viennent les limites</h3>
+<p>Elles viennent d'OpenStreetMap, des départements et des villes qui publient les leurs, et des panneaux relevés par la Sécurité routière. Quand ces sources sont incomplètes, l'app suppose la limite d'après le type de route, le département (80 ou 90 km/h) et les routes voisines. Elle affiche alors un « ? » à côté.</p>
 </div>
 <div class="card">
 <h3>Votre propre limite</h3>
-<p>Pluie, travaux, prudence : réglez la limite vous-même. Elle reste jusqu'à ce que vous l'enleviez ou, à la voix, le temps que vous dites : 500 mètres, 5 minutes, cette route, l'agglomération.</p>
+<p>Pluie, travaux, prudence : réglez la limite vous-même. Elle reste jusqu'à ce que vous l'enleviez. À la voix, vous pouvez aussi la donner pour 500 mètres, pour 5 minutes, ou seulement pour cette route ou cette agglomération.</p>
 </div>
 </div>
 </section>
