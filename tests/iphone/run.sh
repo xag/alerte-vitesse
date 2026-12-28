@@ -16,7 +16,7 @@ xcrun simctl bootstatus "$DEVICE" -b >/dev/null
 xcrun simctl privacy "$DEVICE" grant location com.apple.mobilesafari || true
 xcodebuild build-for-testing -quiet -project Essai.xcodeproj -scheme Essai -destination "id=$DEVICE" -derivedDataPath dd
 # 40 m/s : 144 km/h ; la route dure quatre minutes, puis recommence.
-(while :; do xcrun simctl location "$DEVICE" start --speed=40 --interval=1 $(cat a6.txt); sleep 235; done) >/dev/null 2>&1 &
+(while :; do xcrun simctl location "$DEVICE" start --speed=40 --interval=1 $(cat a6.txt); sleep 250; done) >/dev/null 2>&1 &
 (i=0; while :; do xcrun simctl io "$DEVICE" screenshot "out/$(printf %03d $i).png"; i=$((i+1)); sleep 4; done) >/dev/null 2>&1 &
 set +e
 xcodebuild test-without-building -project Essai.xcodeproj -scheme Essai -destination "id=$DEVICE" -derivedDataPath dd > out/log.txt 2>&1

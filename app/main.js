@@ -167,9 +167,10 @@ function paint(t) {
     shown = glide.from + (glide.to - glide.from) * part;
     if (part === 1) glide = null; else frame = requestAnimationFrame(paint);
   }
-  const l = limit(), road = state.map.road;
+  const k = devicePixelRatio || 1, l = limit(), road = state.map.road;
   const now = { speed: state.speed, shown, limit: l, limitText: l < 0 ? '?' : l + (assumed() ? '?' : ''), over: state.over,
     road: prefs.manual < 0 ? road : road ? 'manuel · ' + road : 'manuel' };
+  ctx.setTransform(k, 0, 0, k, 0, 0);                    // à chaque dessin : Safari l'oublie quand il reprend la mémoire de la toile
   draw(ctx, prefs.display, now, innerWidth, innerHeight, inset);
   canvas.setAttribute('aria-label', (now.speed >= 0 ? now.speed + ' km/h, ' : '') + (l < 0 ? 'limite inconnue' : (assumed() ? 'limite supposée ' : 'limite ') + l));
   document.body.classList.toggle('over', state.over);
@@ -182,7 +183,6 @@ function resize() {
   const k = devicePixelRatio || 1, p = getComputedStyle(document.body);
   canvas.width = innerWidth * k;
   canvas.height = innerHeight * k;
-  ctx.setTransform(k, 0, 0, k, 0, 0);
   inset = { top: parseFloat(p.paddingTop), right: parseFloat(p.paddingRight), bottom: parseFloat(p.paddingBottom), left: parseFloat(p.paddingLeft) };
   if (!frame) frame = requestAnimationFrame(paint);
 }
