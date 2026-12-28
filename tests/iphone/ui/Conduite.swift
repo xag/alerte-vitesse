@@ -69,7 +69,10 @@ final class Conduite: XCTestCase {
         guard done.waitForExistence(timeout: 10) else { note(safari.debugDescription); return XCTFail("pas de bouton Add") }
         let tip = safari.buttons["Continue"].firstMatch                // l'aide du clavier, qui recouvre l'écran la première fois
         if tip.waitForExistence(timeout: 5) { tip.tap(); Thread.sleep(forTimeInterval: 1) }
-        done.tap()
+        for _ in 0..<15 where done.exists {                             // gris tant que l'icône n'est pas lue
+            if done.isEnabled { done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            Thread.sleep(forTimeInterval: 2)
+        }
         let icon = home.icons["Alerte vitesse"].firstMatch
         XCTAssertTrue(icon.waitForExistence(timeout: 15), "pas d'icône")
         XCUIDevice.shared.press(.home)
