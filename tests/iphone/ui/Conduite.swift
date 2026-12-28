@@ -22,7 +22,7 @@ final class Conduite: XCTestCase {
     func drive(_ app: XCUIApplication, seconds: Double) -> [String] {
         let go = app.buttons["Démarrer"].firstMatch
         XCTAssertTrue(go.waitForExistence(timeout: 40), "pas de bouton Démarrer")
-        go.tap()
+        for _ in 0..<4 where go.exists { go.tap(); Thread.sleep(forTimeInterval: 2) }      // le premier toucher ferme les bulles d'aide de Safari
         var seen: [String] = []
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
@@ -45,10 +45,13 @@ final class Conduite: XCTestCase {
     }
 
     /// Posée sur l'écran d'accueil, puis ouverte de là.
-    func testZAccueil() {
+    func testAccueil() {
         continueAfterFailure = false
         safari.activate()
-        for name in ["Continue", "Close"] { let b = safari.buttons[name].firstMatch; if b.exists { b.tap() } }
+        XCUIDevice.shared.system.open(URL(string: "http://localhost:8000/app/")!)
+        let title = safari.staticTexts["Alerte vitesse"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 40), "page absente")
+        title.tap(); Thread.sleep(forTimeInterval: 1); title.tap()          // ferme les bulles d'aide de Safari
         var share = safari.buttons["ShareButton"].firstMatch
         if !share.waitForExistence(timeout: 3) {
             let more = safari.buttons.matching(NSPredicate(format: "label IN {'More', 'Page Menu'} OR identifier CONTAINS 'More'")).firstMatch

@@ -8,9 +8,12 @@ jobs:
   essai:
     runs-on: macos-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: {essai: [testSafari, testAccueil]}
     steps:
       - uses: actions/checkout@v4
-      - run: bash tests/iphone/run.sh
+      - run: bash tests/iphone/run.sh ${{ matrix.essai }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: photos, path: tests/iphone/out, retention-days: 7}
+        with: {name: "photos-${{ matrix.essai }}", path: tests/iphone/out, retention-days: 7}
