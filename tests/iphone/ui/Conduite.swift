@@ -75,8 +75,7 @@ final class Conduite: XCTestCase {
         }
         let icon = home.icons["Alerte vitesse"].firstMatch
         XCTAssertTrue(icon.waitForExistence(timeout: 15), "pas d'icône")
-        XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 2)
+        for _ in 0..<3 where !icon.isHittable { home.swipeLeft(); Thread.sleep(forTimeInterval: 2) }      // sur une autre page d'icônes
         icon.tap()
         // Une app posée sur l'écran d'accueil est affichée par « Web ».
         let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
