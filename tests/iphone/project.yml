@@ -1,0 +1,14 @@
+name: Essai
+options: {bundleIdPrefix: fr.xag.essai, deploymentTarget: {iOS: "17.0"}}
+settings: {CODE_SIGNING_ALLOWED: "NO", GENERATE_INFOPLIST_FILE: "YES", SWIFT_VERSION: "5.0"}
+targets:
+  Hote: {type: application, platform: iOS, sources: [host]}
+  EssaiUI:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ui]
+    dependencies: [{target: Hote}]
+schemes:
+  Essai:
+    build: {targets: {Hote: all, EssaiUI: [test]}}
+    test: {targets: [EssaiUI]}

@@ -1,0 +1,76 @@
+// L'app web décide comme l'app Android : mêmes règles, sur une carte dessinée ici et sur des suites de mesures.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
+import { near, readTile, roadAt } from '../app/roads.js';
+import { Alert } from '../app/alert.js';
+
+const LAT = 45.05, LON = 2.05, M_LAT = 1 / 111320, M_LON = 1 / 78650;      // un mètre, en degrés, à cette latitude
+const varint = n => { const o = []; while (n >= 128) { o.push(n & 127 | 128); n >>>= 7; } return [...o, n]; };
+const zigzag = n => varint(n >= 0 ? n * 2 : -n * 2 - 1);
+
+/** Un carré « SPD2 » : [[nom, limite dans le sens du tracé, dans l'autre, drapeaux, [[est, nord] en mètres]]]. */
+function pack(roads) {
+  const names = [...new Set(roads.map(r => r[0]))], b = [...varint(names.length)];
+  for (const n of names) { const u = Buffer.from(n); b.push(...varint(u.length), ...u); }
+  b.push(...varint(roads.length));
+  for (const [name, along, against, flags, pts] of roads) {
+    b.push(along, against, flags, ...varint(names.indexOf(name)), ...varint(pts.length));
+    let y = 0, x = 0;
+    for (const [e, n] of pts) {
+      const v = Math.round((LAT + n * M_LAT) * 1e5), u = Math.round((LON + e * M_LON) * 1e5);
+      b.push(...zigzag(v - y), ...zigzag(u - x)); y = v; x = u;
+    }
+  }
+  const z = gzipSync(Buffer.from(b)), out = Buffer.alloc(804 + z.length);
+  out.write('SPD2'); out.writeUInt32BE(804, 4); out.writeUInt32BE(z.length, 8); z.copy(out, 804);
+  return out.buffer.slice(out.byteOffset, out.byteOffset + out.length);
+}
+const at = (tile, e, n, h) => { const r = roadAt(tile, LAT + n * M_LAT, LON + e * M_LON, h); return `${r.limit}${r.assumed ? '?' : ''} ${r.road}`; };
+
+const crossed = [['Départementale', 80, 70, 2, [[-600, 0], [600, 0]]]];
+for (let e = -500; e <= 500; e += 100) crossed.push(['Rue', 30, 30, 0, [[e, -200], [e, 200]]]);
+
+test('une rue croisée ne passe jamais pour la route, dans les deux sens', async () => {
+  const tile = await readTile(pack(crossed), 0);
+  for (let e = -60; e <= 60; e += 4) for (const n of [-8, -4, 0, 4, 8]) for (const turn of [-15, 0, 15]) {
+    assert.equal(at(tile, e, n, 90 + turn), '80 Départementale');
+    assert.equal(at(tile, e, n, 270 + turn), '70? Départementale');
+  }
+  assert.equal(at(tile, 0, 40, 0), '30 Rue');
+  assert.equal(at(tile, 50, 100, 0), '-1 ');
+  assert.equal(at(tile, 50, 0, NaN), '80 Départementale');
+  assert.deepEqual(await readTile(pack(crossed), 7), []);
+});
+
+test('sens unique : sa limite, même pris à l\'envers', async () => {
+  const tile = await readTile(pack([['A 7', 130, 0, 4, [[-300, 0], [300, 0]]]]), 0);
+  assert.equal(at(tile, 0, 0, 90), '130 A 7');
+  assert.equal(at(tile, 0, 0, 270), '130 A 7');
+});
+
+test('les carrés à moins de 30 km', () => {
+  assert.deepEqual([...near(48.5, 2.5)], ['48_2']);
+  assert.deepEqual([...near(48.9, 2.1)].sort(), ['48_1', '48_2', '49_1', '49_2']);
+});
+
+/** « 85/80 » : une mesure par seconde. Rend « ! » là où l'app sonne, « + » au-dessus sans sonner, « . » sinon. */
+function drive(steps, repeat = 'once', tolerance = 2) {
+  const a = new Alert();
+  return steps.map((s, i) => { const [v, l] = s.split('/').map(Number), r = a.fix(i * 1000, v / 3.6, l, { repeat, tolerance }); return r.ring ? '!' : r.over ? '+' : '.'; }).join('');
+}
+const same = (n, s) => Array(n).fill(s);
+
+test('quand l\'app sonne', () => {
+  assert.equal(drive(['82/80', '82/80', '85/80', '85/80', '85/80']), '...!+');                 // la marge, puis deux mesures de suite
+  assert.equal(drive(['85/80', '60/80', '85/80']), '...');                                      // un saut du GPS
+  assert.equal(drive(same(9, '90/80'), '3s'), '.!++!++!+');
+  assert.equal(drive(same(32, '90/80'), '15s').match(/!/g).length, 3);
+  assert.equal(drive(['90/80', '90/80', '94/80', '95/80', '99/80', '100/80'], 'faster'), '.!+!+!');
+  assert.equal(drive(['90/80', '90/80', '80/80', '90/80', '90/80']), '.!..+');                  // autour de la limite : un seul dépassement
+  assert.equal(drive(['90/80', '90/80', ...same(5, '80/80'), '90/80', '90/80']), '.!......!');
+  assert.equal(drive(['90/80', '90/80', '90/50', '90/50']), '.!+!');                            // la limite a baissé
+  assert.equal(drive(same(4, '90/-1')), '....');
+  const a = new Alert();
+  assert.deepEqual(a.fix(0, null, 50, { repeat: '3s', tolerance: 0 }), { kmh: -1, over: false, ring: false });
+});

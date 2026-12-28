@@ -1,0 +1,3 @@
+tests/iphone/out/
+tests/iphone/dd/
+tests/iphone/*.xcodeproj/

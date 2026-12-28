@@ -1,0 +1,16 @@
+# L'app web dans le vrai Safari d'un iPhone simulé, sur une route. À lancer à la main, ou en poussant une branche « iphone ».
+name: iphone
+on:
+  workflow_dispatch:
+  push:
+    branches: [iphone]
+jobs:
+  essai:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/iphone/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: photos, path: tests/iphone/out, retention-days: 7}
