@@ -29,7 +29,8 @@ final class Conduite: XCTestCase {
             allow(app)
             let screen = app.images.matching(NSPredicate(format: "label CONTAINS 'limite'")).firstMatch
             let status = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'GPS' OR label CONTAINS 'son est' OR label CONTAINS 'osition' OR label CONTAINS 'verrouillage'")).firstMatch
-            let line = (screen.exists ? screen.label : "—") + " | " + (status.exists ? status.label : "")
+            func label(_ e: XCUIElement) -> String? { e.exists ? (try? e.snapshot())?.label : nil }      // un texte peut disparaître entre les deux
+            let line = (label(screen) ?? "—") + " | " + (label(status) ?? "")
             if line != seen.last { seen.append(line); note(line) }
             Thread.sleep(forTimeInterval: 1)
         }

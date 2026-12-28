@@ -15,8 +15,9 @@ x=[x for x in d[r] if 'iPhone' in x['name']][0]; print(x['udid']); print(r, x['n
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b >/dev/null
 xcrun simctl privacy "$DEVICE" grant location com.apple.mobilesafari || true
-xcrun simctl openurl "$DEVICE" http://localhost:8000/ || true        # Safari se prépare pendant la construction
-xcodebuild build-for-testing -quiet -project Essai.xcodeproj -scheme Essai -destination "id=$DEVICE" -derivedDataPath dd
+for i in 1 2 3; do xcrun simctl openurl "$DEVICE" http://localhost:8000/ && break; sleep 10; done        # Safari se prépare pendant la construction
+build() { xcodebuild build-for-testing -quiet -project Essai.xcodeproj -scheme Essai -destination "id=$DEVICE" -derivedDataPath dd; }
+build || { sleep 20; build; }                      # le simulateur, tout juste démarré, n'est parfois pas encore trouvé
 # 40 m/s : 144 km/h ; la route dure quatre minutes, puis recommence.
 (while :; do xcrun simctl location "$DEVICE" start --speed=40 --interval=1 $(cat a6.txt); sleep 250; done) >/dev/null 2>&1 &
 (i=0; while :; do xcrun simctl io "$DEVICE" screenshot "out/$(printf %03d $i).png"; i=$((i+1)); sleep 4; done) >/dev/null 2>&1 &
