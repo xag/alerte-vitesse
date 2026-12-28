@@ -21,7 +21,10 @@ final class Conduite: XCTestCase {
     /// Démarre et suit l'affichage ; rend la dernière phrase lue à l'écran.
     func drive(_ app: XCUIApplication, seconds: Double) -> [String] {
         let go = app.buttons["Démarrer"].firstMatch
-        XCTAssertTrue(go.waitForExistence(timeout: 40), "pas de bouton Démarrer")
+        if !go.waitForExistence(timeout: 40) {
+            note("bouton Démarrer illisible : touché à sa place")            // l'écran se lit alors sur les photos
+            home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.523)).tap()
+        }
         for _ in 0..<4 where go.exists { go.tap(); Thread.sleep(forTimeInterval: 2) }      // le premier toucher ferme les bulles d'aide de Safari
         var seen: [String] = []
         let end = Date().addingTimeInterval(seconds)
@@ -52,7 +55,8 @@ final class Conduite: XCTestCase {
         XCUIDevice.shared.system.open(URL(string: "http://localhost:8000/app/")!)
         let title = safari.staticTexts["Alerte vitesse"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 40), "page absente")
-        title.tap(); Thread.sleep(forTimeInterval: 1); title.tap()          // ferme les bulles d'aide de Safari
+        Thread.sleep(forTimeInterval: 3)
+        for _ in 0..<2 { safari.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.2)).tap(); Thread.sleep(forTimeInterval: 1) }          // ferme les bulles d'aide de Safari
         var share = safari.buttons["ShareButton"].firstMatch
         if !share.waitForExistence(timeout: 3) {
             let more = safari.buttons.matching(NSPredicate(format: "label IN {'More', 'Page Menu'} OR identifier CONTAINS 'More'")).firstMatch
