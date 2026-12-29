@@ -79,7 +79,7 @@ footer a{color:var(--text)}
 
 @media (min-width:52rem){
  .hero{grid-template-columns:1.15fr .85fr;padding:3.5rem 0 5rem}
- .cards{grid-template-columns:repeat(3,1fr)}.cards.two{grid-template-columns:1fr 1fr}
+ .cards{grid-template-columns:repeat(3,1fr)}.cards.two{grid-template-columns:1fr 1fr}.cards.two .card:last-child:nth-child(odd){grid-column:1/-1}
  .voice{grid-template-columns:15rem 1fr;gap:2rem;align-items:center}.voice .cards{grid-template-columns:1fr}
  .steps{grid-template-columns:repeat(3,1fr)}
  .shots{overflow:visible;gap:1.2rem}
@@ -119,7 +119,7 @@ footer a{color:var(--text)}
 <div class="cards two">
 <div class="card">
 <h3>Un carillon, pas une alarme</h3>
-<p>Deux notes, comme l'annonce dans un avion. Vous réglez le volume, la marge au-dessus de la limite (0, 2 ou 5 km/h) et s'il se répète tant que vous restez au-dessus. Au choix, un autre son quand vous repassez dessous.</p>
+<p>Deux notes, comme l'annonce dans un avion. Vous réglez le volume, la marge au-dessus de la limite (0, 2 ou 5 km/h) et s'il se répète tant que vous restez au-dessus. Au choix, un autre son quand vous repassez dessous. Sur Android, le volume peut suivre le bruit dans la voiture.</p>
 </div>
 <div class="card">
 <h3>Les cartes sont dans le téléphone</h3>
@@ -132,6 +132,10 @@ footer a{color:var(--text)}
 <div class="card">
 <h3>Votre propre limite</h3>
 <p>Pluie, travaux, prudence : réglez la limite vous-même. Elle reste jusqu'à ce que vous l'enleviez. À la voix, vous pouvez aussi la donner pour 500 mètres, pour 5 minutes, ou seulement pour cette route ou cette agglomération.</p>
+</div>
+<div class="card">
+<h3>Les zones de danger</h3>
+<p>L'app vous dit quand vous entrez là où la Sécurité routière contrôle la vitesse, sans dire où sont les radars : la loi l'interdit. Au choix, le carillon y est plus fort, différent, ou ne sonne que là.</p>
 </div>
 </div>
 </section>

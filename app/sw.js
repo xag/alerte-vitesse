@@ -1,6 +1,6 @@
 /** L'app s'ouvre sans réseau : la dernière version vue est gardée. Le réseau passe d'abord, s'il répond en deux secondes. */
 const KEPT = 'app';
-const FILES = ['./', 'app.css', 'main.js', 'roads.js', 'alert.js', 'draw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'qr.png'];
+const FILES = ['./', 'app.css', 'main.js', 'roads.js', 'alert.js', 'draw.js', 'zones.js', 'zones.txt', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'qr.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

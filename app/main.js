@@ -1,5 +1,6 @@
 import { RoadStore } from './roads.js';
 import { Alert } from './alert.js';
+import { Zones } from './zones.js';
 import { DISPLAYS, draw } from './draw.js';
 
 const $ = id => document.getElementById(id);
@@ -8,22 +9,24 @@ const LIMITS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130];
 const CHOICES = {
   tolerance: [[0, '0 km/h'], [2, '2 km/h'], [5, '5 km/h']],
   repeat: [['once', 'Une seule fois'], ['15s', 'Toutes les 15 secondes'], ['3s', 'Toutes les 3 secondes'], ['faster', 'À chaque +5 km/h']],
+  zones: [['same', 'Comme ailleurs'], ['loud', 'Plus fort'], ['other', 'Un autre son'], ['both', 'Les deux sons à la suite'], ['only', 'Seulement dans ces zones']],
   display: DISPLAYS,
 };
 
 /** Les réglages, gardés sur le téléphone. `manual` : la limite réglée à la main, -1 pour celle de la route. */
-const prefs = { tolerance: 2, repeat: '3s', display: 'sign', volume: 100, manual: -1, back: false };
+const prefs = { tolerance: 2, repeat: '3s', display: 'sign', volume: 100, manual: -1, back: false, zones: 'same' };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('reglages'))); } catch { /* rien de gardé encore */ }
 function save(change) { Object.assign(prefs, change); localStorage.setItem('reglages', JSON.stringify(prefs)); show(); }
 
-const state = { running: false, hasFix: false, denied: false, coarse: false, speed: -1, over: false, map: { limit: -1, road: '', assumed: false }, noMap: false, awake: true };
+const state = { running: false, hasFix: false, denied: false, coarse: false, speed: -1, over: false, map: { limit: -1, road: '', assumed: false }, noMap: false, zone: false, awake: true };
 const limit = () => prefs.manual >= 0 ? prefs.manual : state.map.limit;
 const assumed = () => prefs.manual < 0 && state.map.assumed;
 
-// ---- Le carillon : mi puis do, deux notes rondes de cabine d'avion ; repassé sous la limite, au choix : mi, sol, do, qui monte ----
+// ---- Le carillon : mi puis do, deux notes rondes de cabine d'avion ; repassé sous la limite, au choix : mi, sol, do, qui monte ;
+// dans une zone de danger, au choix : le même plus fort, un autre (la, ré, deux fois, rapide), ou les deux à la suite ----
 
 const Sound = window.AudioContext || window.webkitAudioContext;
-let audio, chimeSound, backSound, gain, ringing;
+let audio, sounds, gain, ringing;
 function openSound() {
   // « transient » : un son bref par-dessus la musique ou le GPS d'une autre app, sans les arrêter.
   if (navigator.audioSession) navigator.audioSession.type = 'transient';
@@ -31,8 +34,8 @@ function openSound() {
   audio.onstatechange = show;
   gain = audio.createGain();
   gain.connect(audio.destination);
-  chimeSound = tune([659.25, 523.25], 0.42, 1.2, 0.98);
-  backSound = tune([659.25, 783.99, 1046.5], 0.15, 1, 0.7);
+  const same = tune([659.25, 523.25], 0.42, 1.2, 0.98), other = tune([880, 1174.66, 880, 1174.66], 0.17, 0.5, 0.98);
+  sounds = { same, other, back: tune([659.25, 783.99, 1046.5], 0.15, 1, 0.7), loud: louder(same), both: chain(same, other, 1.3) };
 }
 /** Des notes rondes, chacune `apart` secondes après la précédente et longue de `long` secondes. */
 function tune(notes, apart, long, loud) {
@@ -49,14 +52,27 @@ function tune(notes, apart, long, loud) {
   for (let i = 0; i < mix.length; i++) mix[i] *= loud / peak;
   return buffer;
 }
-function chime(back = false) {
+/** Le même son à la même crête, mais plein : trois fois plus fort, arrondi là où il dépasserait. */
+function louder(sound) {
+  const out = audio.createBuffer(1, sound.length, sound.sampleRate), from = sound.getChannelData(0), to = out.getChannelData(0);
+  for (let i = 0; i < to.length; i++) to[i] = 0.98 * Math.tanh(3 * from[i]);
+  return out;
+}
+/** Le premier son, puis l'autre au bout de `at` secondes. */
+function chain(first, then, at) {
+  const from = Math.floor(first.sampleRate * at), out = audio.createBuffer(1, from + then.length, first.sampleRate), mix = out.getChannelData(0);
+  mix.set(first.getChannelData(0).subarray(0, mix.length));
+  then.getChannelData(0).forEach((x, i) => { mix[from + i] = Math.max(-1, Math.min(1, mix[from + i] + x)); });
+  return out;
+}
+function chime(name = 'same') {
   if (!Sound) return;
   if (!audio) openSound();
   if (audio.state !== 'running') audio.resume().catch(() => {});
   ringing?.stop();
   gain.gain.value = prefs.volume / 100;
   ringing = audio.createBufferSource();
-  ringing.buffer = back ? backSound : chimeSound;
+  ringing.buffer = sounds[name] ?? sounds.same;
   ringing.connect(gain);
   ringing.start();
 }
@@ -64,6 +80,16 @@ function chime(back = false) {
 // ---- La position ----
 
 const roads = new RoadStore(() => show());
+let zones = null, outCount = 0;
+fetch('zones.txt').then(r => r.text()).then(t => {
+  zones = new Zones(t);
+  $('zones-day').textContent = `Là où la Sécurité routière contrôle la vitesse, d'après sa liste du ${zones.day.split('-').reverse().join('/')}.`;
+}).catch(e => console.warn('zones', e));
+/** On sort d'une zone de danger après cinq mesures dehors : une position qui saute ne la fait pas clignoter. */
+function inZone(here) {
+  outCount = here ? 0 : outCount + 1;
+  state.zone = here || state.zone && outCount < 5;
+}
 const alert = new Alert();
 let watching = null, lastFix = 0, heading = NaN, looking = false, syncing = false, lastSync = 0, asking = false;
 
@@ -82,13 +108,13 @@ function fix({ coords }) {
   state.hasFix = true;
   state.denied = false;
   state.coarse = coords.accuracy > 1000;                 // position approximative : pas de vitesse, pas de route
-  const { kmh, over, ring, back } = alert.fix(now, coords.speed, limit(), prefs);
+  const { kmh, over, ring, back } = alert.fix(now, coords.speed, limit(), prefs, state.zone);
   state.speed = kmh;
   state.over = over;
   // Le sens de la marche désigne la route et le côté dont la limite s'applique. À l'arrêt, le dernier vaut encore.
   if (kmh >= 5 && coords.heading != null && !Number.isNaN(coords.heading)) heading = coords.heading;
-  if (ring) chime();
-  else if (back && prefs.back) chime(true);
+  if (ring) chime(ring);
+  else if (back && prefs.back) chime('back');
   if (!state.coarse) look(coords.latitude, coords.longitude, now);
   show();
 }
@@ -99,6 +125,7 @@ async function look(lat, lon, now) {
     roads.at(lat, lon, heading).then(r => {
       state.noMap = !r;
       state.map = r ?? { limit: -1, road: '', assumed: false };
+      if (zones) inZone(zones.at(lat, lon, heading, state.map.limit));
       show();
     }, e => console.warn('lecture de la carte', e)).finally(() => { looking = false; });
   }
@@ -112,7 +139,7 @@ async function look(lat, lon, now) {
 function lost() {
   state.hasFix = false;
   state.speed = -1;
-  state.over = false;
+  state.over = state.zone = false;
   alert.lost();
   show();
 }
@@ -174,14 +201,16 @@ function paint(t) {
     if (part === 1) glide = null; else frame = requestAnimationFrame(paint);
   }
   const k = devicePixelRatio || 1, l = limit(), road = state.map.road;
-  const now = { speed: state.speed, shown, limit: l, limitText: l < 0 ? '?' : l + (assumed() ? '?' : ''), over: state.over,
-    road: prefs.manual < 0 ? road : road ? 'manuel · ' + road : 'manuel' };
+  const now = { speed: state.speed, shown, limit: l, limitText: l < 0 ? '?' : l + (assumed() ? '?' : ''), over: state.over };
   ctx.setTransform(k, 0, 0, k, 0, 0);                    // à chaque dessin : Safari l'oublie quand il reprend la mémoire de la toile
   draw(ctx, prefs.display, now, canvas.clientWidth, canvas.clientHeight, inset);
   canvas.setAttribute('aria-label', (now.speed >= 0 ? now.speed + ' km/h, ' : '') + (l < 0 ? 'limite inconnue' : (assumed() ? 'limite supposée ' : 'limite ') + l));
   document.body.classList.toggle('over', state.over);
   document.documentElement.classList.toggle('red', state.over && prefs.display !== 'tape');      // jusque sous les barres de Safari
   const say = state.running ? MESSAGES.find(([when]) => when())?.[1] ?? '' : '';
+  const name = prefs.manual < 0 ? road : road ? 'manuel · ' + road : 'manuel';
+  if ($('road').textContent !== name) $('road').textContent = name;
+  $('zone').hidden = !state.zone;
   if ($('status').textContent !== say) $('status').textContent = say;
   if (!$('options').hidden) showMaps();
 }
@@ -225,7 +254,7 @@ for (const [key, values] of Object.entries(CHOICES)) {
   for (const [value, name] of values) {
     const b = document.createElement('button');
     b.textContent = name;
-    b.onclick = () => { save({ [key]: value }); showChoices(); };
+    b.onclick = () => { save({ [key]: value }); showChoices(); if (key === 'zones') chime(value); };      // on entend ce qu'on vient de choisir
     b.dataset.value = value;
     box.append(b);
   }
@@ -235,7 +264,7 @@ function showChoices() {
 }
 $('limit').append(new Option('Celle de la route', -1), ...LIMITS.map(v => new Option(v + ' km/h', v)));
 $('limit').onchange = () => save({ manual: +$('limit').value });
-$('back').onchange = () => { save({ back: $('back').checked }); if (prefs.back) chime(true); };      // on entend ce qu'on vient de choisir
+$('back').onchange = () => { save({ back: $('back').checked }); if (prefs.back) chime('back'); };
 const showVolume = () => { $('volume-label').textContent = `Volume du carillon : ${prefs.volume} %`; };
 $('volume').oninput = () => { save({ volume: +$('volume').value }); showVolume(); };
 $('volume').onchange = $('test').onclick = () => chime();

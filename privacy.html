@@ -13,6 +13,8 @@
 <p>L'app lit la position et la vitesse du téléphone pendant qu'elle est ouverte, pour trouver la route où vous roulez et comparer votre vitesse à sa limite. Ce calcul se fait sur le téléphone. Votre position n'est envoyée à personne, et elle n'est enregistrée que si vous allumez l'enregistrement des trajets décrit ci-dessous.</p>
 <h2>Sur iPhone</h2>
 <p>Sur iPhone, Alerte vitesse est une page web, qui s'ouvre dans Safari ou depuis l'écran d'accueil. Elle lit la position et la vitesse que le téléphone lui donne, tant qu'elle est à l'écran et que vous l'avez autorisée. Le calcul se fait sur le téléphone ; votre position n'est ni envoyée ni enregistrée. Vos réglages et les cartes restent dans la mémoire de Safari : retirer l'app de l'écran d'accueil, ou effacer les données de site dans les réglages de Safari, les efface. La page et les cartes viennent de GitHub, comme décrit plus bas. « Mains libres » et l'enregistrement des trajets n'existent que sur Android.</p>
+<h2>L'option « Plus fort quand il y a du bruit » (Android, éteinte au départ)</h2>
+<p>Allumée, et le micro autorisé, l'app écoute le micro environ un tiers de seconde avant un carillon, pour mesurer le bruit autour et régler le volume. Elle le fait aussi quand une autre app est à l'écran ou l'écran éteint, tant que l'alerte est en marche. Elle n'en tire qu'un niveau, en décibels : le son n'est ni gardé, ni envoyé, ni reconnu. Si l'enregistrement des trajets est allumé, ce niveau y est noté.</p>
 <h2>L'option « Mains libres » (éteinte au départ)</h2>
 <p>Dans les paramètres, sous « Mains libres », « Écouter les commandes vocales » (« Écouter les commandes » jusqu'à la version 1.8) est éteint tant que vous ne l'avez pas allumé et autorisé le micro. Allumé, l'app écoute le micro seulement quand elle est à l'écran, pour reconnaître « Alerte vitesse » puis votre demande. La reconnaissance se fait sur le téléphone : le son du micro n'est ni envoyé ni gardé. Le signe du micro, en haut de l'écran, montre quand l'app écoute.</p>
 <p>La première fois, l'app télécharge depuis GitHub le modèle de reconnaissance du français (122 Mo ; 42 Mo jusqu'à la version 1.8). Il est effacé quand vous éteignez l'option. Si l'enregistrement des trajets est allumé, les phrases reconnues après « Alerte vitesse » et les réponses de l'app y sont notées, en texte, comme le reste.</p>
@@ -29,11 +31,11 @@
 <h2>Vos réglages</h2>
 <p>Vos réglages, les fichiers de routes et les enregistrements de trajets restent sur le téléphone. Désinstaller l'app les efface.</p>
 <h2>Données cartographiques</h2>
-<p>Routes et limites : © les contributeurs d'OpenStreetMap, sous licence Open Database License. Panneaux : ministère de l'Intérieur, Délégation à la sécurité routière. Limites publiées par les départements de l'Ain, des Alpes-Maritimes, de la Charente-Maritime, de la Lozère et de la Mayenne, par Nantes Métropole, Tours Métropole et la ville de Cannes. Ces données sont sous Licence Ouverte 2.0.</p>
+<p>Routes et limites : © les contributeurs d'OpenStreetMap, sous licence Open Database License. Panneaux : ministère de l'Intérieur, Délégation à la sécurité routière. Limites publiées par les départements de l'Ain, des Alpes-Maritimes, de la Charente-Maritime, de la Lozère et de la Mayenne, par Nantes Métropole, Tours Métropole et la ville de Cannes. Ces données sont sous Licence Ouverte 2.0. Zones de danger : d'après la liste des radars que publie la Sécurité routière (radars.securite-routiere.gouv.fr). Elles sont dans l'app ; savoir si vous êtes dans l'une d'elles se calcule sur le téléphone.</p>
 <h2>Reconnaissance vocale</h2>
 <p>Modèle français « Kroko-FR-Community-64-L » de <a href="https://huggingface.co/Banafo/Kroko-ASR">Kroko</a>, sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, exécuté par sherpa-onnx (Apache 2.0). Détecteur de voix Silero VAD (MIT). Jusqu'à la version 1.8 : Vosk (Apache 2.0).</p>
 <h2>Contact</h2>
 <p>transmogrifiers@proton.me</p>
-<p>Dernière mise à jour : 28 décembre 2026.</p>
+<p>Dernière mise à jour : 29 décembre 2026.</p>
 </body>
 </html>

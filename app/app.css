@@ -13,10 +13,14 @@ button:focus-visible,select:focus-visible,.button:focus-visible,input:focus-visi
 #icons{position:fixed;top:calc(var(--t) + 4px);right:calc(var(--r) + 12px);display:flex}
 #icons button{width:48px;height:48px;padding:12px;background:none;border:0}
 #icons svg{display:block;width:24px;height:24px;fill:var(--soft)}
-#status{position:fixed;left:calc(var(--l) + 24px);right:calc(var(--r) + 24px);bottom:calc(var(--b) + 16px);margin:0;text-align:center;color:var(--soft);pointer-events:none}
-body.over #status{color:#fff}
+#foot{position:fixed;left:calc(var(--l) + 24px);right:calc(var(--r) + 24px);bottom:calc(var(--b) + 12px);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;pointer-events:none}
+#foot p{margin:0;max-width:100%}
+#road{font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{font-size:20px;line-height:1.25}
+#zone{background:#ffc400;color:#000;font-weight:700;font-size:20px;border-radius:8px;padding:1px 12px}
 body.over #icons svg{fill:#fff}
-@media (orientation:landscape){#status{text-align:left}}
+@media (orientation:landscape){#foot{flex-direction:row;justify-content:space-between;gap:16px;height:48px;bottom:var(--b)}#road{font-size:24px;flex:1 1 80px;text-align:left}#status{font-size:16px;flex:0 1 auto;text-align:right}
+#zone{position:fixed;top:calc(var(--t) + 9px);left:calc(var(--l) + 24px);font-size:16px}}
 
 #start{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;overflow:auto;text-align:center;padding:calc(var(--t) + 16px) calc(var(--r) + 24px) calc(var(--b) + 16px) calc(var(--l) + 24px)}
 #start>*{flex:none}
@@ -35,6 +39,7 @@ body.over #icons svg{fill:#fff}
 #options button:disabled{opacity:.5}
 #options input[type=range]{width:100%;height:48px;margin:0;accent-color:#ff6a1f}
 #options p{margin:0 0 8px}
+#options #zones-day{margin-top:8px;color:var(--soft);font-size:15px}
 .choice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .choice.column{grid-template-columns:1fr}
 .choice button{padding:0 4px}

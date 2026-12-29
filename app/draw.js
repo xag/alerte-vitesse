@@ -19,13 +19,8 @@ function text(str, x, y, size, color, weight = 400, align = 'center') {
   return c.measureText(str).width;
 }
 
-/** Le nom de la route, coupé là où la place manque. */
-function road(x, y, width, color = GREY, align = 'center') {
-  c.font = `400 16px ${FONT}`;
-  let str = s.road;
-  while (str.length > 1 && c.measureText(str).width > width) str = str.replace(/.…?$/u, '…');
-  text(str, x, y, 16, color, 400, align);
-}
+/** Ce que prennent la route et un message : en bas de l'écran, ou sur une ligne à l'horizontale (#foot dans app.css) ; et les boutons, en haut. */
+const FOOT = 150, STRIP = 48, TOP = 56;
 
 function sign(x, y, r, rim = r * 0.05) {
   const str = s.limitText;
@@ -59,17 +54,15 @@ function ring(x, y, r) {
 /** Panneau, puis la vitesse ou son cercle ; l'un sous l'autre debout, côte à côte couché. */
 function signScreen(b, rings) {
   if (b.land) {
-    const left = b.l + 24, right = b.r - 72, half = (right - left) / 2, cy = (b.t + b.b) / 2;
-    const size = Math.min(b.b - b.t - 72, half - 32), c1 = left + half / 2, c2 = c1 + half;
+    const left = b.l + 24, right = b.r - 72, half = (right - left) / 2, cy = (b.t + b.b - STRIP) / 2 + 20;
+    const size = Math.min(b.b - b.t - STRIP - 56, half - 32), c1 = left + half / 2, c2 = c1 + half;
     sign(c1, cy, size / 2, 4);
-    road(c1, cy + size / 2 + 18, half);
     if (rings) ring(c2, cy, size / 2 - 2); else speedBlock(c2, cy, Math.min(144, half * 0.45));
     return;
   }
-  const x = (b.l + b.r) / 2, big = rings ? 200 : 240, second = rings ? 200 : 112, gap = rings ? 48 : 72;
-  const k = Math.min(1, (b.b - b.t - 128) / (big + gap + second)), top = (b.t + b.b - k * (big + gap + second)) / 2;
+  const x = (b.l + b.r) / 2, big = rings ? 200 : 240, second = rings ? 200 : 112, gap = rings ? 16 : 32;
+  const k = Math.min(1, (b.b - b.t - TOP - FOOT) / (big + gap + second)), top = (b.t + TOP + b.b - FOOT - k * (big + gap + second)) / 2;
   sign(x, top + k * big / 2, k * big / 2, 4);
-  road(x, top + k * big + 20, b.r - b.l - 48);
   const y = top + k * (big + gap + second / 2);
   if (rings) ring(x, y, k * second / 2 - 2); else speedBlock(x, y, k * 112);
 }
@@ -79,12 +72,10 @@ function gauge(b) {
   const MAX = 180, w = b.r - b.l, h = b.b - b.t, half = b.land, start = half ? 180 : 135, sweep = half ? 180 : 270;
   let cx = (b.l + b.r) / 2, cy, r;
   if (half) {
-    const l = b.l + 24, t = b.t + 16, gw = w - 96, gh = h - 32;
+    const l = b.l + 24, t = b.t + 16, gw = w - 96, gh = h - 16 - STRIP;
     cx = l + gw / 2; r = Math.min(gw / 2 * 0.98, gh / 1.1); cy = t + gh - r * 0.1;
-    road(l + 4, t + 18, cx - Math.sqrt(Math.max(0, r * r - (cy - t - 30) ** 2)) - l - 12, GREY, 'left');   // jusqu'au bord du cadran
   } else {
-    r = Math.min(w - 48, h - 144) / 2; cy = (b.t + b.b) / 2 - 16;
-    road(cx, cy + r + 20, w - 48);
+    r = Math.min(w - 48, h - TOP - FOOT) / 2; cy = (b.t + TOP + b.b - FOOT) / 2;
   }
   const angle = v => (start + sweep * v / MAX) * Math.PI / 180, X = (a, d) => cx + Math.cos(a) * d, Y = (a, d) => cy + Math.sin(a) * d;
   c.save();
@@ -128,15 +119,13 @@ function level(w, h, land) {
     sign(x, h * 0.5, Math.min(h * 0.17, 60));
     text(speedText(), w * 0.36, y, size, WHITE, 300);
     text('km/h', w * 0.36, y + size * 0.62, 22, soft);
-    road(w * 0.36, y + size * 0.62 + 32, w * 0.5, soft);
   } else {
     rect(over ? RED : SLATE, 0, h * (1 - part), w, h);
     const y = h * (1 - LINE), size = Math.min(w * 0.44, h * 0.24);
     if (limit >= 0) rect(WHITE, 0, y - 2, w, y + 2);
     sign(w * 0.2, y, Math.min(w * 0.12, h * 0.07));
-    text(speedText(), w / 2, h * 0.58, size, WHITE, 300);
-    text('km/h', w / 2, h * 0.58 + size * 0.62, 22, soft);
-    road(w / 2, h * 0.58 + size * 0.62 + 34, w - 48, soft);
+    text(speedText(), w / 2, h * 0.55, size, WHITE, 300);
+    text('km/h', w / 2, h * 0.55 + size * 0.62, 22, soft);
   }
 }
 
@@ -149,17 +138,16 @@ function gap(w, h, land) {
   let size, bx, by, r, sx, sy, vx, vy;
   if (land) {
     size = fit(h * 0.62, w * 0.44); bx = w * 0.32; by = h * 0.43; r = Math.min(h * 0.17, w * 0.09);
-    sx = vx = w * 0.72; sy = h * 0.34; vy = h * 0.70;
+    sx = vx = w * 0.72; sy = h * 0.32; vy = h * 0.65;
   } else {
-    size = fit(Math.min(w * 0.66, h * 0.32), w * 0.84); bx = w / 2; by = h * 0.40; r = Math.min(w * 0.12, h * 0.07);
-    sx = w * 0.32; vx = w * 0.68; sy = vy = h * 0.745;
+    size = fit(Math.min(w * 0.66, h * 0.32), w * 0.84); bx = w / 2; by = h * 0.36; r = Math.min(w * 0.12, h * 0.07);
+    sx = w * 0.32; vx = w * 0.68; sy = vy = h * 0.65;
   }
   text(big, bx, by, size, WHITE, 300);
   text(under, bx, by + size * 0.42 + 26, 22, soft);
   sign(sx, sy, r);
   text(speedText(), vx, vy, r * 1.25, WHITE, 300);
   text('km/h', vx, vy + r * 0.6875 + 8, 15, soft);
-  road(land ? bx : w / 2, land ? h * 0.93 : h * 0.86, land ? w * 0.55 : w - 48, soft);
 }
 
 /** Le ruban : l'échelle des vitesses défile derrière la vitesse ; le panneau est posé à la place de la limite. */
@@ -167,7 +155,7 @@ function tape(w, h, land) {
   const { limit, shown, over } = s;
   rect(BG, 0, 0, w, h);
   const total = Math.min(w * 0.76, 380), left = (w - total) / 2, wide = total * 0.5;
-  const top = land ? h * 0.06 : h * 0.13, bottom = land ? h * 0.94 : h * 0.86, mid = (top + bottom) / 2;
+  const top = land ? h * 0.06 : h * 0.13, bottom = land ? h * 0.84 : h - 190, mid = (top + bottom) / 2;
   const half = Math.min(52, (bottom - top) * 0.17), step = (bottom - top) / 48;           // 48 km/h visibles
   c.save();
   c.beginPath(); c.rect(left, top, wide, bottom - top); c.clip();
@@ -192,12 +180,11 @@ function tape(w, h, land) {
   // Le panneau : à la hauteur de la limite, sans jamais couvrir la vitesse ni sortir de l'échelle.
   const r = Math.min(34, (bottom - top) * 0.12), y = limit < 0 ? top + r : mid - (limit - shown) * step;
   sign(left + wide + (total - wide) / 2, limit < 0 || limit >= shown ? Math.max(top + r, Math.min(y, mid - half - r - 6)) : Math.min(bottom - r, Math.max(y, mid + half + r + 6)), r);
-  if (land) road(left / 2, h * 0.9, left - 24); else road(w / 2, h * 0.895, w - 48);
 }
 
 /**
  * Dessine l'affichage `name`. `state` : speed (-1 inconnue), shown (la vitesse dessinée, entre deux mesures), limit (-1 inconnue),
- * limitText, over, road. `inset` : ce que l'encoche et la barre du bas prennent. Le niveau, l'écart et le ruban vont jusqu'aux bords.
+ * limitText, over. `inset` : ce que l'encoche et la barre du bas prennent. Le niveau, l'écart et le ruban vont jusqu'aux bords.
  */
 export function draw(ctx, name, state, w, h, inset) {
   c = ctx; s = state;
