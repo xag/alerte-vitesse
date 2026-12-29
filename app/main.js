@@ -171,9 +171,10 @@ function paint(t) {
   const now = { speed: state.speed, shown, limit: l, limitText: l < 0 ? '?' : l + (assumed() ? '?' : ''), over: state.over,
     road: prefs.manual < 0 ? road : road ? 'manuel · ' + road : 'manuel' };
   ctx.setTransform(k, 0, 0, k, 0, 0);                    // à chaque dessin : Safari l'oublie quand il reprend la mémoire de la toile
-  draw(ctx, prefs.display, now, innerWidth, innerHeight, inset);
+  draw(ctx, prefs.display, now, canvas.clientWidth, canvas.clientHeight, inset);
   canvas.setAttribute('aria-label', (now.speed >= 0 ? now.speed + ' km/h, ' : '') + (l < 0 ? 'limite inconnue' : (assumed() ? 'limite supposée ' : 'limite ') + l));
   document.body.classList.toggle('over', state.over);
+  document.documentElement.classList.toggle('red', state.over && prefs.display !== 'tape');      // jusque sous les barres de Safari
   const say = state.running ? MESSAGES.find(([when]) => when())?.[1] ?? '' : '';
   if ($('status').textContent !== say) $('status').textContent = say;
   if (!$('options').hidden) showMaps();
@@ -181,8 +182,8 @@ function paint(t) {
 
 function resize() {
   const k = devicePixelRatio || 1, p = getComputedStyle(document.body);
-  canvas.width = innerWidth * k;
-  canvas.height = innerHeight * k;
+  canvas.width = canvas.clientWidth * k;
+  canvas.height = canvas.clientHeight * k;
   inset = { top: parseFloat(p.paddingTop), right: parseFloat(p.paddingRight), bottom: parseFloat(p.paddingBottom), left: parseFloat(p.paddingLeft) };
   if (!frame) frame = requestAnimationFrame(paint);
 }
