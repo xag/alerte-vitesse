@@ -37,12 +37,12 @@
 
 <section id="options" hidden aria-labelledby="options-title">
 <header><h1 id="options-title">Paramètres</h1><button id="close">OK</button></header>
-<label for="limit">Limite de vitesse</label>
-<select id="limit"></select>
-<label for="tolerance">Tolérance au-dessus de la limite</label>
-<select id="tolerance"></select>
-<label for="zone-tolerance">Tolérance dans les zones de danger</label>
-<select id="zone-tolerance"></select>
+<label for="limit"></label>
+<input id="limit" type="range" min="0" max="36">
+<label for="tolerance"></label>
+<input id="tolerance" type="range" min="0" max="50">
+<label for="zone-tolerance"></label>
+<input id="zone-tolerance" type="range" min="0" max="51">
 <h2>Si le dépassement dure</h2>
 <div class="choice column" data-key="repeat"></div>
 <label class="switch">Un son quand je repasse sous la limite<input id="back" type="checkbox" role="switch"></label>

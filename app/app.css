@@ -5,8 +5,8 @@ html{background:var(--bg)}
 html.red{background:#e4002b}
 html,body{margin:0;height:100%;color:var(--text);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{padding:var(--t) var(--r) var(--b) var(--l)}
-button,select,.button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:48px;padding:0 14px;touch-action:manipulation}
-button:focus-visible,select:focus-visible,.button:focus-visible,input:focus-visible{outline:3px solid #ff6a1f;outline-offset:2px}
+button,.button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:48px;padding:0 14px;touch-action:manipulation}
+button:focus-visible,.button:focus-visible,input:focus-visible{outline:3px solid #ff6a1f;outline-offset:2px}
 #screen,#icons{touch-action:none}
 #screen{position:fixed;top:0;left:0;width:100%;height:100%;display:block}
 /* Ouverte depuis l'écran d'accueil, l'iPhone compte la page plus courte que l'écran : 100vh va jusqu'en bas. */
@@ -35,8 +35,7 @@ body.over #icons svg{fill:#fff}
 #options header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding:calc(var(--t) + 8px) 0 8px}
 #options h1{margin:0;font-size:22px}
 #options h2,#options>label{display:block;font-size:15px;font-weight:400;color:var(--soft);margin:24px 0 8px}
-#options>button,#options>select,#options>.button{display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0;text-decoration:none}
-#options>select{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
+#options>button,#options>.button{display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0;text-decoration:none}
 #options button:disabled{opacity:.5}
 #options input[type=range]{width:100%;height:48px;margin:0;accent-color:#ff6a1f}
 #options p{margin:0 0 8px}

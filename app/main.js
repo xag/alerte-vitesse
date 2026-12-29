@@ -5,7 +5,6 @@ import { DISPLAYS, draw, swipe } from './draw.js';
 
 const $ = id => document.getElementById(id);
 const PAGE = 'https://xag.github.io/alerte-vitesse/';
-const LIMITS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130];
 const CHOICES = {
   repeat: [['once', 'Une seule fois'], ['15s', 'Toutes les 15 secondes'], ['3s', 'Toutes les 3 secondes'], ['faster', 'À chaque +5 km/h']],
   zones: [['same', 'Comme ailleurs'], ['loud', 'Plus fort'], ['other', 'Un autre son'], ['both', 'Les deux sons à la suite'], ['only', 'Seulement dans ces zones']],
@@ -300,13 +299,19 @@ for (const [key, values] of Object.entries(CHOICES)) {
 function showChoices() {
   for (const b of document.querySelectorAll('.choice button')) b.setAttribute('aria-pressed', String(prefs[b.parentNode.dataset.key]) === b.dataset.value);
 }
-const margins = () => Array.from({ length: 51 }, (_, v) => new Option(v + ' km/h', v));
-$('tolerance').append(...margins());
-$('zone-tolerance').append(new Option('Comme ailleurs', -1), ...margins());
-$('tolerance').onchange = () => save({ tolerance: +$('tolerance').value });
-$('zone-tolerance').onchange = () => save({ zoneTolerance: +$('zone-tolerance').value });
-$('limit').append(new Option('Celle de la route', -1), ...LIMITS.map(v => new Option(v + ' km/h', v)));
-$('limit').onchange = () => save({ manual: +$('limit').value });
+/** Les nombres réglés en faisant glisser : le titre, le réglage, sa valeur à un cran, le cran d'une valeur ; `none`, dit pour -1, tout à gauche. */
+const SLIDERS = {
+  limit: { title: 'Limite de vitesse', key: 'manual', value: p => p ? p * 5 : -1, notch: v => v < 0 ? 0 : Math.round(v / 5), none: 'celle de la route' },
+  tolerance: { title: 'Tolérance au-dessus de la limite', key: 'tolerance', value: p => p, notch: v => v },
+  'zone-tolerance': { title: 'Tolérance en zone de danger', key: 'zoneTolerance', value: p => p - 1, notch: v => v + 1, none: 'comme ailleurs' },
+};
+function showSlider(id) {
+  const { title, key, notch, none } = SLIDERS[id], v = prefs[key], said = v < 0 ? none : v + ' km/h';
+  $(id).value = notch(v);
+  $(id).setAttribute('aria-valuetext', said);
+  document.querySelector(`label[for=${id}]`).textContent = `${title} : ${said}`;
+}
+for (const [id, { key, value }] of Object.entries(SLIDERS)) $(id).oninput = () => { save({ [key]: value(+$(id).value) }); showSlider(id); };
 $('say').onchange = () => { save({ say: $('say').checked }); if (prefs.say) speak('Limite 80.', prefs.volume / 100); };
 $('back').onchange = () => { save({ back: $('back').checked }); if (prefs.back) chime('back'); };
 const showVolume = () => { $('volume-label').textContent = `Volume du carillon : ${prefs.volume} %`; };
@@ -331,9 +336,7 @@ async function showMaps() {
 $('update').onclick = () => roads.start(false);
 $('all').onclick = () => roads.start(true);
 $('settings').onclick = () => {
-  $('limit').value = prefs.manual;
-  $('tolerance').value = prefs.tolerance;
-  $('zone-tolerance').value = prefs.zoneTolerance;
+  Object.keys(SLIDERS).forEach(showSlider);
   $('volume').value = prefs.volume;
   $('back').checked = prefs.back;
   $('say').checked = prefs.say;
