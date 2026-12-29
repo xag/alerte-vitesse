@@ -1,7 +1,7 @@
 import { RoadStore } from './roads.js';
 import { Alert } from './alert.js';
 import { Zones } from './zones.js';
-import { DISPLAYS, draw } from './draw.js';
+import { DISPLAYS, draw, swipe } from './draw.js';
 
 const $ = id => document.getElementById(id);
 const PAGE = 'https://xag.github.io/alerte-vitesse/';
@@ -14,7 +14,7 @@ const CHOICES = {
 };
 
 /** Les réglages, gardés sur le téléphone. `manual` : la limite réglée à la main, -1 pour celle de la route. */
-const prefs = { tolerance: 2, repeat: '3s', display: 'sign', volume: 100, manual: -1, back: false, zones: 'same' };
+const prefs = { tolerance: 2, repeat: '3s', display: 'sign', volume: 100, manual: -1, back: false, say: false, zones: 'same' };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('reglages'))); } catch { /* rien de gardé encore */ }
 function save(change) { Object.assign(prefs, change); localStorage.setItem('reglages', JSON.stringify(prefs)); show(); }
 
@@ -77,6 +77,23 @@ function chime(name = 'same') {
   ringing.start();
 }
 
+/** Dit la limite sur la fin du carillon. Le premier appel doit venir d'un toucher : l'iPhone n'ouvre la voix qu'ainsi. */
+let telling;
+function tell(text, name = 'same') {
+  if (!window.speechSynthesis) return;
+  clearTimeout(telling);
+  telling = setTimeout(() => { if (state.over) speak(text, prefs.volume / 100); }, sounds ? sounds[name].duration * 1000 - 300 : 0);
+}
+function speak(text, volume) {
+  const said = new SpeechSynthesisUtterance(text);
+  said.lang = 'fr-FR';
+  said.volume = volume;
+  said.onend = said.onerror = () => { if (audio && audio.state !== 'running') audio.resume().catch(() => {}); };      // la voix a pu couper le son du carillon
+  speechSynthesis.cancel();
+  speechSynthesis.speak(said);
+}
+const limitSaid = () => `Limite ${assumed() ? 'supposée ' : ''}${limit()}.`;
+
 // ---- La position ----
 
 const roads = new RoadStore(() => show());
@@ -108,12 +125,13 @@ function fix({ coords }) {
   state.hasFix = true;
   state.denied = false;
   state.coarse = coords.accuracy > 1000;                 // position approximative : pas de vitesse, pas de route
-  const { kmh, over, ring, back } = alert.fix(now, coords.speed, limit(), prefs, state.zone);
+  const { kmh, over, ring, back, first } = alert.fix(now, coords.speed, limit(), prefs, state.zone);
   state.speed = kmh;
   state.over = over;
   // Le sens de la marche désigne la route et le côté dont la limite s'applique. À l'arrêt, le dernier vaut encore.
   if (kmh >= 5 && coords.heading != null && !Number.isNaN(coords.heading)) heading = coords.heading;
   if (ring) chime(ring);
+  if (first && prefs.say) tell(limitSaid(), ring);
   else if (back && prefs.back) chime('back');
   if (!state.coarse) look(coords.latitude, coords.longitude, now);
   show();
@@ -225,6 +243,26 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
+// ---- Glisser de côté : l'affichage suivant ou le précédent ----
+
+let finger = null;
+addEventListener('touchstart', e => {
+  const free = state.running && $('options').hidden && !$('code').open && e.touches.length === 1;
+  finger = free ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+}, { passive: true });
+addEventListener('touchend', e => {
+  if (!finger) return;
+  const dx = e.changedTouches[0].clientX - finger.x, dy = e.changedTouches[0].clientY - finger.y;
+  finger = null;
+  const way = swipe(dx, dy);
+  if (!way) return;
+  e.preventDefault();                                    // parti d'un bouton, il ne l'appuie pas
+  const keys = DISPLAYS.map(d => d[0]);
+  save({ display: keys[(keys.indexOf(prefs.display) + way + keys.length) % keys.length] });
+  canvas.animate([{ transform: `translateX(${way * 100}%)` }, { transform: 'none' }], 200);
+}, { passive: false });
+addEventListener('touchcancel', () => { finger = null; });
+
 // ---- Démarrer ----
 
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -233,6 +271,7 @@ $('go').onclick = () => {
   $('start').remove();
   state.running = true;
   chime();                                               // le toucher ouvre le son : on entend qu'il marche
+  if (prefs.say && window.speechSynthesis) speak(' ', 0); // et la voix
   if (navigator.geolocation) watch();
   stayAwake();
   navigator.storage?.persist?.();                        // les cartes ne sont pas effacées pour faire de la place
@@ -264,6 +303,7 @@ function showChoices() {
 }
 $('limit').append(new Option('Celle de la route', -1), ...LIMITS.map(v => new Option(v + ' km/h', v)));
 $('limit').onchange = () => save({ manual: +$('limit').value });
+$('say').onchange = () => { save({ say: $('say').checked }); if (prefs.say) speak('Limite 80.', prefs.volume / 100); };
 $('back').onchange = () => { save({ back: $('back').checked }); if (prefs.back) chime('back'); };
 const showVolume = () => { $('volume-label').textContent = `Volume du carillon : ${prefs.volume} %`; };
 $('volume').oninput = () => { save({ volume: +$('volume').value }); showVolume(); };
@@ -290,6 +330,7 @@ $('settings').onclick = () => {
   $('limit').value = prefs.manual;
   $('volume').value = prefs.volume;
   $('back').checked = prefs.back;
+  $('say').checked = prefs.say;
   showVolume();
   showChoices();
   $('options').hidden = false;

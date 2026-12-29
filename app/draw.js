@@ -197,3 +197,6 @@ export function draw(ctx, name, state, w, h, inset) {
   else if (name === 'gauge') gauge(box);
   else signScreen(box, name === 'rings');
 }
+
+/** Un doigt qui glisse : 1 vers la gauche (la suite), -1 vers la droite, 0 quand il touche, va de haut en bas ou s'arrête trop tôt. */
+export const swipe = (dx, dy) => Math.abs(dx) >= 64 && Math.abs(dx) >= 2 * Math.abs(dy) ? (dx < 0 ? 1 : -1) : 0;

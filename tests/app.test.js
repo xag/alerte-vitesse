@@ -74,7 +74,7 @@ test('quand l\'app sonne', () => {
   assert.equal(drive(['90/80', '90/80', '90/50', '90/50']), '.!+!');                            // la limite a baissé
   assert.equal(drive(same(4, '90/-1')), '....');
   const a = new Alert();
-  assert.deepEqual(a.fix(0, null, 50, { repeat: '3s', tolerance: 0 }), { kmh: -1, over: false, ring: false, back: false });
+  assert.deepEqual(a.fix(0, null, 50, { repeat: '3s', tolerance: 0 }), { kmh: -1, over: false, ring: false, back: false, first: false });
 });
 
 test('repassé sous la limite : une fois après chaque carillon, à la deuxième mesure', () => {
@@ -99,4 +99,9 @@ test('les zones : un rond pour sa route, un itinéraire dans son sens', () => {
   assert.deepEqual([at(500, up + 10, 270, 80), at(500, up + 10, 0, 80), at(500, up + 70, 90, 80), at(500, up, NaN, 80)], [true, false, false, true]);
   const real = new Zones(readFileSync(new URL('../app/zones.txt', import.meta.url), 'utf8'));
   assert.ok(real.spots.length > 2000 && real.routes.length > 300 && /^\d{4}-\d\d-\d\d$/.test(real.day));
+});
+
+test('la limite se dit une fois par dépassement, et quand elle baisse', () => {
+  const a = new Alert(), said = [...same(8, '85/80'), ...same(8, '85/50'), ...same(5, '40/50'), ...same(3, '85/50')].map((s, i) => { const [v, l] = s.split('/').map(Number); return a.fix(i * 1000, v / 3.6, l, { repeat: '3s', tolerance: 2 }).first ? i : null; }).filter(i => i !== null);
+  assert.deepEqual(said, [1, 9, 22]);              // la deuxième mesure au-dessus, la deuxième à 50, la deuxième du dépassement suivant
 });
