@@ -105,3 +105,11 @@ test('la limite se dit une fois par dépassement, et quand elle baisse', () => {
   const a = new Alert(), said = [...same(8, '85/80'), ...same(8, '85/50'), ...same(5, '40/50'), ...same(3, '85/50')].map((s, i) => { const [v, l] = s.split('/').map(Number); return a.fix(i * 1000, v / 3.6, l, { repeat: '3s', tolerance: 2 }).first ? i : null; }).filter(i => i !== null);
   assert.deepEqual(said, [1, 9, 22]);              // la deuxième mesure au-dessus, la deuxième à 50, la deuxième du dépassement suivant
 });
+
+test('la tolérance, et celle des zones de danger', () => {
+  const rings = (kmh, p, zone) => { const a = new Alert(); a.fix(0, kmh / 3.6, 80, { repeat: 'once', ...p }, zone); return !!a.fix(1000, kmh / 3.6, 80, { repeat: 'once', ...p }, zone).ring; };
+  for (let t = 0; t <= 50; t++) for (let z = -1; z <= 50; z++) for (const zone of [false, true]) {
+    const top = 80 + (zone && z >= 0 ? z : t), p = { tolerance: t, zoneTolerance: z };
+    assert.deepEqual([rings(top, p, zone), rings(top + 1, p, zone)], [false, true], JSON.stringify([t, z, zone]));
+  }
+});

@@ -2,12 +2,12 @@
 export class Alert {
   constructor() { this.overCount = this.underCount = this.lowerCount = 0; this.exceeding = this.rang = this.wasZone = false; this.chimedAt = this.exceededLimit = 0; this.lastRing = -Infinity; }
 
-  /** `speed` en m/s, ou null ; `limit` en km/h, -1 si inconnue ; `repeat` : 'once', '15s', '3s' ou 'faster' ; `zone` : dans une zone de danger ;
+  /** `speed` en m/s, ou null ; `limit` en km/h, -1 si inconnue ; `repeat` : 'once', '15s', '3s' ou 'faster' ; `zone` : dans une zone de danger ; `zoneTolerance` : la tolérance de ces zones, -1 pour la même ;
    * `zones`, le carillon de ces zones : 'same', 'loud', 'other', 'both', ou 'only' (il ne sonne que là). `ring` rend le son à jouer ;
    * `first` : le premier carillon d'un dépassement, ou d'une limite plus basse. */
-  fix(now, speed, limit, { tolerance, repeat, zones = 'same' }, zone = false) {
+  fix(now, speed, limit, { tolerance, zoneTolerance = -1, repeat, zones = 'same' }, zone = false) {
     const kmh = speed == null || speed < 0 ? -1 : Math.round(speed * 3.6);
-    const above = kmh >= 0 && limit >= 0 && kmh > limit + tolerance;
+    const above = kmh >= 0 && limit >= 0 && kmh > limit + (zone && zoneTolerance >= 0 ? zoneTolerance : tolerance);
     this.overCount = above ? this.overCount + 1 : 0;
     this.underCount = above ? 0 : this.underCount + 1;
     const over = this.overCount >= 2;                       // deux mesures de suite, pour ignorer un saut du GPS

@@ -7,14 +7,13 @@ const $ = id => document.getElementById(id);
 const PAGE = 'https://xag.github.io/alerte-vitesse/';
 const LIMITS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130];
 const CHOICES = {
-  tolerance: [[0, '0 km/h'], [2, '2 km/h'], [5, '5 km/h']],
   repeat: [['once', 'Une seule fois'], ['15s', 'Toutes les 15 secondes'], ['3s', 'Toutes les 3 secondes'], ['faster', 'À chaque +5 km/h']],
   zones: [['same', 'Comme ailleurs'], ['loud', 'Plus fort'], ['other', 'Un autre son'], ['both', 'Les deux sons à la suite'], ['only', 'Seulement dans ces zones']],
   display: DISPLAYS,
 };
 
 /** Les réglages, gardés sur le téléphone. `manual` : la limite réglée à la main, -1 pour celle de la route. */
-const prefs = { tolerance: 2, repeat: '3s', display: 'sign', volume: 100, manual: -1, back: false, say: false, zones: 'same' };
+const prefs = { tolerance: 2, zoneTolerance: -1, repeat: '3s', display: 'sign', volume: 100, manual: -1, back: false, say: false, zones: 'same' };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('reglages'))); } catch { /* rien de gardé encore */ }
 function save(change) { Object.assign(prefs, change); localStorage.setItem('reglages', JSON.stringify(prefs)); show(); }
 
@@ -301,6 +300,11 @@ for (const [key, values] of Object.entries(CHOICES)) {
 function showChoices() {
   for (const b of document.querySelectorAll('.choice button')) b.setAttribute('aria-pressed', String(prefs[b.parentNode.dataset.key]) === b.dataset.value);
 }
+const margins = () => Array.from({ length: 51 }, (_, v) => new Option(v + ' km/h', v));
+$('tolerance').append(...margins());
+$('zone-tolerance').append(new Option('Comme ailleurs', -1), ...margins());
+$('tolerance').onchange = () => save({ tolerance: +$('tolerance').value });
+$('zone-tolerance').onchange = () => save({ zoneTolerance: +$('zone-tolerance').value });
 $('limit').append(new Option('Celle de la route', -1), ...LIMITS.map(v => new Option(v + ' km/h', v)));
 $('limit').onchange = () => save({ manual: +$('limit').value });
 $('say').onchange = () => { save({ say: $('say').checked }); if (prefs.say) speak('Limite 80.', prefs.volume / 100); };
@@ -328,6 +332,8 @@ $('update').onclick = () => roads.start(false);
 $('all').onclick = () => roads.start(true);
 $('settings').onclick = () => {
   $('limit').value = prefs.manual;
+  $('tolerance').value = prefs.tolerance;
+  $('zone-tolerance').value = prefs.zoneTolerance;
   $('volume').value = prefs.volume;
   $('back').checked = prefs.back;
   $('say').checked = prefs.say;
