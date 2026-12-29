@@ -38,6 +38,11 @@ body.over #icons svg{fill:#fff}
 .choice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .choice.column{grid-template-columns:1fr}
 .choice button{padding:0 4px}
+#options>.switch{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;color:var(--text);font-weight:400;font-size:16px;margin:8px 0 0}
+.switch input{appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:#6b7080;position:relative}
+.switch input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff}
+.switch input:checked{background:#2e8b57}
+.switch input:checked::after{left:24px}
 .choice button[aria-pressed=true]{background:var(--text);color:var(--bg);font-weight:700;border-color:var(--text)}
 
 #code{background:var(--card);color:var(--text);border:0;border-radius:16px;padding:24px;max-width:min(320px,90vw);text-align:center;font-size:18px}

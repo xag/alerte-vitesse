@@ -12,7 +12,7 @@ const CHOICES = {
 };
 
 /** Les réglages, gardés sur le téléphone. `manual` : la limite réglée à la main, -1 pour celle de la route. */
-const prefs = { tolerance: 2, repeat: '3s', display: 'sign', volume: 100, manual: -1 };
+const prefs = { tolerance: 2, repeat: '3s', display: 'sign', volume: 100, manual: -1, back: false };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('reglages'))); } catch { /* rien de gardé encore */ }
 function save(change) { Object.assign(prefs, change); localStorage.setItem('reglages', JSON.stringify(prefs)); show(); }
 
@@ -20,10 +20,10 @@ const state = { running: false, hasFix: false, denied: false, coarse: false, spe
 const limit = () => prefs.manual >= 0 ? prefs.manual : state.map.limit;
 const assumed = () => prefs.manual < 0 && state.map.assumed;
 
-// ---- Le carillon : mi puis do, deux notes rondes de cabine d'avion ----
+// ---- Le carillon : mi puis do, deux notes rondes de cabine d'avion ; repassé sous la limite, au choix : mi, sol, do, qui monte ----
 
 const Sound = window.AudioContext || window.webkitAudioContext;
-let audio, chimeSound, gain, ringing;
+let audio, chimeSound, backSound, gain, ringing;
 function openSound() {
   // « transient » : un son bref par-dessus la musique ou le GPS d'une autre app, sans les arrêter.
   if (navigator.audioSession) navigator.audioSession.type = 'transient';
@@ -31,9 +31,13 @@ function openSound() {
   audio.onstatechange = show;
   gain = audio.createGain();
   gain.connect(audio.destination);
-  const rate = audio.sampleRate, notes = [659.25, 523.25], apart = 0.42, long = 1.2;
-  chimeSound = audio.createBuffer(1, Math.floor(rate * (apart + long)), rate);
-  const mix = chimeSound.getChannelData(0);
+  chimeSound = tune([659.25, 523.25], 0.42, 1.2, 0.98);
+  backSound = tune([659.25, 783.99, 1046.5], 0.15, 1, 0.7);
+}
+/** Des notes rondes, chacune `apart` secondes après la précédente et longue de `long` secondes. */
+function tune(notes, apart, long, loud) {
+  const rate = audio.sampleRate, buffer = audio.createBuffer(1, Math.floor(rate * (apart * (notes.length - 1) + long)), rate);
+  const mix = buffer.getChannelData(0);
   notes.forEach((f, n) => {
     const from = Math.floor(rate * apart * n);
     for (let i = 0; i < rate * long && from + i < mix.length; i++) {
@@ -42,16 +46,17 @@ function openSound() {
     }
   });
   const peak = mix.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
-  for (let i = 0; i < mix.length; i++) mix[i] *= 0.98 / peak;
+  for (let i = 0; i < mix.length; i++) mix[i] *= loud / peak;
+  return buffer;
 }
-function chime() {
+function chime(back = false) {
   if (!Sound) return;
   if (!audio) openSound();
   if (audio.state !== 'running') audio.resume().catch(() => {});
   ringing?.stop();
   gain.gain.value = prefs.volume / 100;
   ringing = audio.createBufferSource();
-  ringing.buffer = chimeSound;
+  ringing.buffer = back ? backSound : chimeSound;
   ringing.connect(gain);
   ringing.start();
 }
@@ -77,12 +82,13 @@ function fix({ coords }) {
   state.hasFix = true;
   state.denied = false;
   state.coarse = coords.accuracy > 1000;                 // position approximative : pas de vitesse, pas de route
-  const { kmh, over, ring } = alert.fix(now, coords.speed, limit(), prefs);
+  const { kmh, over, ring, back } = alert.fix(now, coords.speed, limit(), prefs);
   state.speed = kmh;
   state.over = over;
   // Le sens de la marche désigne la route et le côté dont la limite s'applique. À l'arrêt, le dernier vaut encore.
   if (kmh >= 5 && coords.heading != null && !Number.isNaN(coords.heading)) heading = coords.heading;
   if (ring) chime();
+  else if (back && prefs.back) chime(true);
   if (!state.coarse) look(coords.latitude, coords.longitude, now);
   show();
 }
@@ -229,6 +235,7 @@ function showChoices() {
 }
 $('limit').append(new Option('Celle de la route', -1), ...LIMITS.map(v => new Option(v + ' km/h', v)));
 $('limit').onchange = () => save({ manual: +$('limit').value });
+$('back').onchange = () => { save({ back: $('back').checked }); if (prefs.back) chime(true); };      // on entend ce qu'on vient de choisir
 const showVolume = () => { $('volume-label').textContent = `Volume du carillon : ${prefs.volume} %`; };
 $('volume').oninput = () => { save({ volume: +$('volume').value }); showVolume(); };
 $('volume').onchange = $('test').onclick = () => chime();
@@ -253,6 +260,7 @@ $('all').onclick = () => roads.start(true);
 $('settings').onclick = () => {
   $('limit').value = prefs.manual;
   $('volume').value = prefs.volume;
+  $('back').checked = prefs.back;
   showVolume();
   showChoices();
   $('options').hidden = false;

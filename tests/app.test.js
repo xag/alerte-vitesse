@@ -72,5 +72,12 @@ test('quand l\'app sonne', () => {
   assert.equal(drive(['90/80', '90/80', '90/50', '90/50']), '.!+!');                            // la limite a baissé
   assert.equal(drive(same(4, '90/-1')), '....');
   const a = new Alert();
-  assert.deepEqual(a.fix(0, null, 50, { repeat: '3s', tolerance: 0 }), { kmh: -1, over: false, ring: false });
+  assert.deepEqual(a.fix(0, null, 50, { repeat: '3s', tolerance: 0 }), { kmh: -1, over: false, ring: false, back: false });
+});
+
+test('repassé sous la limite : une fois après chaque carillon, à la deuxième mesure', () => {
+  const back = steps => { const a = new Alert(); return steps.map((s, i) => { const [v, l] = s.split('/').map(Number); return a.fix(i * 1000, v / 3.6, l, { repeat: '3s', tolerance: 2 }).back ? '~' : '.'; }).join(''); };
+  assert.equal(back([...same(3, '85/80'), ...same(8, '80/80')]), '....~......');
+  assert.equal(back(['85/80', '80/80', '80/80', '80/80']), '....');                              // aucun carillon avant
+  assert.equal(back([...same(3, '85/80'), ...same(3, '85/-1'), '80/80']), '.......');            // limite inconnue : rien à dire
 });
