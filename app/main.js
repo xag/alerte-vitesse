@@ -20,7 +20,7 @@ const state = { running: false, hasFix: false, denied: false, coarse: false, spe
 const limit = () => prefs.manual >= 0 ? prefs.manual : state.map.limit;
 const assumed = () => prefs.manual < 0 && state.map.assumed;
 
-// ---- Le carillon : mi puis do, deux notes rondes de cabine d'avion ; repassé sous la limite, au choix : mi, sol, do, qui monte ;
+// ---- Le carillon : mi puis do, deux notes rondes de cabine d'avion ; repassé sous la limite, au choix : si, ré, sol, qui monte, sans aigu ;
 // dans une zone de danger, au choix : le même plus fort, un autre (la, ré, deux fois, rapide), ou les deux à la suite ----
 
 const Sound = window.AudioContext || window.webkitAudioContext;
@@ -33,17 +33,17 @@ function openSound() {
   gain = audio.createGain();
   gain.connect(audio.destination);
   const same = tune([659.25, 523.25], 0.42, 1.2, 0.98), other = tune([880, 1174.66, 880, 1174.66], 0.17, 0.5, 0.98);
-  sounds = { same, other, back: tune([659.25, 783.99, 1046.5], 0.15, 1, 0.7), loud: louder(same), both: chain(same, other, 1.3) };
+  sounds = { same, other, back: tune([493.88, 587.33, 783.99], 0.15, 1, 0.7, 0.08, 0), loud: louder(same), both: chain(same, other, 1.3) };
 }
-/** Des notes rondes, chacune `apart` secondes après la précédente et longue de `long` secondes. */
-function tune(notes, apart, long, loud) {
+/** Des notes rondes, chacune `apart` secondes après la précédente et longue de `long` secondes ; `second` et `third` : leur brillant. */
+function tune(notes, apart, long, loud, second = 0.18, third = 0.05) {
   const rate = audio.sampleRate, buffer = audio.createBuffer(1, Math.floor(rate * (apart * (notes.length - 1) + long)), rate);
   const mix = buffer.getChannelData(0);
   notes.forEach((f, n) => {
     const from = Math.floor(rate * apart * n);
     for (let i = 0; i < rate * long && from + i < mix.length; i++) {
       const t = i / rate, w = 2 * Math.PI * f * t;
-      mix[from + i] += Math.min(1, t / 0.025) * Math.exp(-t * 3.2) * (Math.sin(w) + 0.18 * Math.sin(2 * w) + 0.05 * Math.sin(3 * w));
+      mix[from + i] += Math.min(1, t / 0.025) * Math.exp(-t * 3.2) * (Math.sin(w) + second * Math.sin(2 * w) + third * Math.sin(3 * w));
     }
   });
   const peak = mix.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
